@@ -8,7 +8,7 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - name: Checkout
@@ -34,13 +34,14 @@ jobs:
             zlib1g-dev cmake
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android packages
         run: |
           sdkmanager --licenses
-          sdkmanager "platform-tools" \
-            "platforms;android-35" \
+          sdkmanager "platforms;android-35" \
             "build-tools;35.0.0"
 
       - name: Install Buildozer
