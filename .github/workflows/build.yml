@@ -36,19 +36,23 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v4
 
-      - name: Accept licenses and install tools
+      - name: Install Android packages
         run: |
           yes | sdkmanager --sdk_root="$ANDROID_HOME" --licenses || true
-          yes | sdkmanager --sdk_root="$ANDROID_HOME" \
+          sdkmanager --sdk_root="$ANDROID_HOME" \
             "platform-tools" \
             "platforms;android-35" \
-            "build-tools;37.0.0"
+            "build-tools;35.0.0"
 
-      - name: Link Android SDK for Buildozer
+      - name: Fix SDK paths
         run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" \
+            -type f -name sdkmanager | head -n 1)
+          mkdir -p "$ANDROID_HOME/tools/bin"
+          ln -sf "$SDKMANAGER" "$ANDROID_HOME/tools/bin/sdkmanager"
+
           mkdir -p "$HOME/.buildozer/android/platform"
-          rm -rf "$HOME/.buildozer/android/platform/android-sdk"
-          ln -s "$ANDROID_HOME" \
+          ln -sfn "$ANDROID_HOME" \
             "$HOME/.buildozer/android/platform/android-sdk"
 
       - name: Install Buildozer
